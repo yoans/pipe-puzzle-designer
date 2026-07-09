@@ -716,7 +716,7 @@ body.domain-electrical .run-editor [data-plumb] { display: none; }
 }
 .pipe-fixed-run.flow { stroke: var(--water); }
 
-/* Movable gap — same weight as fixed, follows the diagonal */
+/* Movable gap — empty dotted; filled = snap-in piece (not fixed PVC) */
 .pipe-gap {
   stroke-width: 11;
   stroke-linecap: round;
@@ -726,27 +726,42 @@ body.domain-electrical .run-editor [data-plumb] { display: none; }
 .pipe-gap-empty {
   stroke: var(--pink);
   stroke-dasharray: 10 8;
-  opacity: 0.4;
+  opacity: 0.45;
 }
-/* Placed pieces read as removable — not identical to fixed PVC */
 .pipe-gap-filled {
-  stroke: #5a7a9a;
-  stroke-width: 13;
+  stroke: #2f6f9f;
+  stroke-width: 12;
   opacity: 1;
 }
-.pipe-gap-filled.flow { stroke: var(--water); stroke-width: 13; }
-.pipe-gap-filled:not(.flow) {
-  stroke: #4a6d8c;
+.pipe-gap-filled.flow { stroke: var(--water); stroke-width: 12; }
+.pipe-gap-dash {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 7 9;
+  opacity: 0.85;
+  pointer-events: none;
+  fill: none;
+}
+.pipe-coupler {
+  stroke: #1e4f72;
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.95;
+  pointer-events: none;
+  fill: none;
 }
 .gap-group.filled:hover .pipe-gap-filled {
   stroke: var(--pink);
-  stroke-width: 14;
+  stroke-width: 13;
 }
+.gap-group.filled:hover .pipe-coupler { stroke: var(--pink); }
+.gap-group.filled:hover .pipe-gap-dash { stroke: #ffe0ef; }
 .pipe-gap.capped { opacity: 0.85; }
 
 .hit-gap {
   stroke: transparent;
-  stroke-width: 26;
+  stroke-width: 22;
   stroke-linecap: round;
   cursor: pointer;
   fill: none;
@@ -761,25 +776,33 @@ body.domain-electrical .run-editor [data-plumb] { display: none; }
   pointer-events: none;
 }
 
-/* End caps — visible crossbar; invisible circle is the click target */
+/* End caps — crossbar on stub mouth; large hit disc */
 .end-cap { cursor: pointer; }
 .end-cap-hit {
-  fill: transparent;
-  stroke: none;
+  fill: rgba(214, 56, 136, 0.06);
+  stroke: rgba(214, 56, 136, 0.25);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
   cursor: pointer;
   pointer-events: all;
 }
+.end-cap.off:hover .end-cap-hit {
+  fill: rgba(214, 56, 136, 0.2);
+  stroke: var(--pink);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
 .end-cap-bar {
   stroke: var(--pink);
-  stroke-width: 4;
+  stroke-width: 5;
   stroke-linecap: round;
-  opacity: 0.35;
+  opacity: 0.55;
   pointer-events: none;
   fill: none;
 }
 .end-cap-label {
   fill: var(--pink);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   font-family: system-ui, sans-serif;
   opacity: 0;
@@ -787,16 +810,22 @@ body.domain-electrical .run-editor [data-plumb] { display: none; }
 }
 .end-cap.off:hover .end-cap-bar {
   opacity: 1;
-  stroke-width: 7;
+  stroke-width: 8;
 }
 .end-cap.off:hover .end-cap-label { opacity: 1; }
 
+.end-cap.on .end-cap-hit {
+  fill: rgba(58, 58, 58, 0.12);
+  stroke: #3a3a3a;
+  stroke-dasharray: none;
+}
 .end-cap.on .end-cap-bar {
   stroke: #3a3a3a;
   opacity: 1;
-  stroke-width: 8;
+  stroke-width: 9;
 }
 .end-cap.on .end-cap-label { opacity: 1; fill: #3a3a3a; }
+.end-cap.on.flow .end-cap-hit { stroke: var(--water); fill: rgba(42, 143, 201, 0.15); }
 .end-cap.on.flow .end-cap-bar { stroke: var(--water); }
 .end-cap.on.flow .end-cap-label { fill: var(--water); }
 

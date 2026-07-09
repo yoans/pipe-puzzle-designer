@@ -66,9 +66,9 @@ export function pipeBreakHalfGap(a, b, socketDef = {}) {
   const { w, h } = slotDimensions(a, b, socketDef);
   const axis = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? w : h;
   const full = Math.hypot(b.x - a.x, b.y - a.y);
-  // Short stubs — gap piece sits at the pipe ends, not inset with long overhang
-  const stub = Math.min(14, Math.max(8, (full - axis) / 2));
-  return Math.min(stub, full / 2 - 6);
+  // Permanent stubs end at the gap mouth; leave room for the piece size
+  const stub = Math.max(18, (full - axis) / 2);
+  return Math.min(stub, full / 2 - 10);
 }
 
 export function gapSizeLabel(socketDef) {
@@ -90,8 +90,8 @@ function unit(a, b) {
 
 /**
  * Movable gap as a continuous pipe stroke (follows diagonal).
- * Empty = faint dotted; filled = solid matching the fixed pipe.
- * Caps = short plugs at either end, clickable.
+ * Empty = faint dotted; filled = distinct removable piece (not fixed PVC).
+ * Caps sit on the mouth of each permanent stub.
  */
 export function renderGapPipe(parts, a, b, opts = {}) {
   const {
@@ -109,20 +109,20 @@ export function renderGapPipe(parts, a, b, opts = {}) {
   } = opts;
 
   const { ux, uy, len } = unit(a, b);
-  const half = Math.max(pipeBreakHalfGap(a, b, socketDef), 8);
+  const half = Math.max(pipeBreakHalfGap(a, b, socketDef), 16);
+  // Mouth of permanent pipe (where the stub ends / gap begins)
   const g0x = a.x + ux * half;
   const g0y = a.y + uy * half;
   const g1x = b.x - ux * half;
   const g1y = b.y - uy * half;
 
-  // Filled piece overlaps stubs slightly so it meets the pipe ends (no overhang look)
-  const overlap = filled ? Math.min(half - 2, 6) : 0;
-  const p0x = g0x - ux * overlap;
-  const p0y = g0y - uy * overlap;
-  const p1x = g1x + ux * overlap;
-  const p1y = g1y + uy * overlap;
+  // Removable piece sits in the open span, slightly inset so stub mouths stay visible
+  const seat = filled ? 2 : 0;
+  const p0x = g0x + ux * seat;
+  const p0y = g0y + uy * seat;
+  const p1x = g1x - ux * seat;
+  const p1y = g1y - uy * seat;
 
-  // Stubs light when that end has water pressure (even if gap is empty)
   const stubA = flowing || fromFlow;
   const stubB = flowing || toFlow;
   parts.push(
@@ -142,30 +142,43 @@ export function renderGapPipe(parts, a, b, opts = {}) {
     .filter(Boolean)
     .join(' ');
 
-  // Middle of the gap = pipe toggle. Keep hit well clear of stub ends (caps live there).
+  // Pipe toggle = middle only; leave stub mouths free for caps
   const gapLen = Math.hypot(p1x - p0x, p1y - p0y);
-  const inset = Math.min(Math.max(gapLen * 0.28, 12), Math.max(gapLen / 2 - 6, 6));
+  const inset = Math.min(Math.max(gapLen * 0.3, 16), Math.max(gapLen / 2 - 8, 8));
   const h0x = p0x + ux * inset;
   const h0y = p0y + uy * inset;
   const h1x = p1x - ux * inset;
   const h1y = p1y - uy * inset;
 
   parts.push(`<g class="gap-group${filled ? ' filled' : ''}">`);
+  if (filled) {
+    // Coupler rings at each end — reads as a snap-in piece, not fixed PVC
+    const px = -uy;
+    const py = ux;
+    parts.push(
+      `<line class="pipe-coupler" x1="${p0x - px * 9}" y1="${p0y - py * 9}" x2="${p0x + px * 9}" y2="${p0y + py * 9}"/>`,
+    );
+    parts.push(
+      `<line class="pipe-coupler" x1="${p1x - px * 9}" y1="${p1y - py * 9}" x2="${p1x + px * 9}" y2="${p1y + py * 9}"/>`,
+    );
+  }
   parts.push(
     `<line class="${gapCls}" x1="${p0x}" y1="${p0y}" x2="${p1x}" y2="${p1y}"/>`,
   );
+  if (filled && !flowing) {
+    parts.push(
+      `<line class="pipe-gap-dash" x1="${p0x}" y1="${p0y}" x2="${p1x}" y2="${p1y}"/>`,
+    );
+  }
   parts.push(
     `<line class="hit-gap" data-socket="${socketId}" x1="${h0x}" y1="${h0y}" x2="${h1x}" y2="${h1y}"/>`,
   );
   parts.push('</g>');
 
-  // Caps on the stubs, drawn after the gap hit so they stay on top for clicks
-  const stubLen = Math.hypot(g0x - a.x, g0y - a.y);
-  const capOut = Math.min(Math.max(stubLen * 0.5, 4), Math.max(stubLen - 1, 3));
-  renderEndCap(parts, g0x - ux * capOut, g0y - uy * capOut, ux, uy, socketId, 'from', caps.from, stubA);
-  renderEndCap(parts, g1x + ux * capOut, g1y + uy * capOut, -ux, -uy, socketId, 'to', caps.to, stubB);
+  // Caps exactly on the permanent-pipe mouths (drawn last for click priority)
+  renderEndCap(parts, g0x, g0y, ux, uy, socketId, 'from', caps.from, stubA);
+  renderEndCap(parts, g1x, g1y, -ux, -uy, socketId, 'to', caps.to, stubB);
 
-  // Drip from open pipe ends when water reaches an empty uncapped stub
   if (spillFrom) renderGapSpill(parts, g0x, g0y, floorY);
   if (spillTo) renderGapSpill(parts, g1x, g1y, floorY);
 
@@ -180,17 +193,20 @@ export function renderGapPipe(parts, a, b, opts = {}) {
   }
 }
 
-/** Cap is a crossbar line; circular hit target (SVG groups must allow pointer events). */
+/** Cap crossbar on the stub mouth; large invisible hit disc for easy clicks. */
 function renderEndCap(parts, x, y, ux, uy, socketId, which, on, flowing) {
   const px = -uy;
   const py = ux;
-  const half = on ? 12 : 9;
+  const half = on ? 13 : 11;
   const cls = on ? 'end-cap on' : 'end-cap off';
+  // Nudge hit target slightly off the pipe axis so gap middle stays free
+  const hx = -ux * 2;
+  const hy = -uy * 2;
   parts.push(`
     <g class="${cls}${flowing && on ? ' flow' : ''}" data-cap="${socketId}" data-cap-end="${which}" transform="translate(${x}, ${y})">
-      <circle class="end-cap-hit" r="16"/>
+      <circle class="end-cap-hit" cx="${hx}" cy="${hy}" r="20"/>
       <line class="end-cap-bar" x1="${-px * half}" y1="${-py * half}" x2="${px * half}" y2="${py * half}"/>
-      <text class="end-cap-label" y="18" text-anchor="middle">cap</text>
+      <text class="end-cap-label" y="22" text-anchor="middle">cap</text>
     </g>
   `);
 }

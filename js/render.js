@@ -156,9 +156,11 @@ export function render(svg, course, opts) {
       : node.type === 'load' ? 'goal'
       : node.type;
 
+    const isJunction = node.type === 'junction' || !node.type;
+    const hitR = isJunction ? 0 : Math.max(r + 8, 18);
     parts.push(`
       <g class="corner">
-        <circle class="hit-corner" data-corner="${id}" cx="${node.x}" cy="${node.y}" r="${Math.max(r + 8, 18)}"/>
+        ${hitR ? `<circle class="hit-corner" data-corner="${id}" cx="${node.x}" cy="${node.y}" r="${hitR}"/>` : ''}
         <circle class="vis vis-${visType}${activeSpill ? ' spilling' : ''}${litLoad ? ' lit-load' : ''}" cx="${node.x}" cy="${node.y}" r="${r}"/>
         ${node.type === 'load' ? `<circle class="bulb-dot${litLoad ? ' on' : ''}" cx="${node.x}" cy="${node.y}" r="5"/>` : ''}
         ${node.label ? `<text class="lbl" x="${node.x}" y="${node.y - r - 8}" text-anchor="middle">${node.label}</text>` : ''}
