@@ -407,6 +407,7 @@ function setMode(mode) {
     : 'While you play, this side tracks water and spills.';
 
   state.tool = 'draw';
+  document.body.classList.toggle('drawing', mode === 'design' && state.tool === 'draw');
   document.querySelectorAll('.tool').forEach((b) => {
     b.classList.toggle('on', b.dataset.tool === state.tool);
   });
@@ -602,6 +603,7 @@ function paint() {
 function setTool(tool) {
   state.tool = tool;
   state.drag = null;
+  document.body.classList.toggle('drawing', state.mode === 'design' && tool === 'draw');
   document.querySelectorAll('.tool').forEach((b) => {
     b.classList.toggle('on', b.dataset.tool === tool);
   });
@@ -873,6 +875,7 @@ svg.addEventListener('pointerdown', (e) => {
     preview: [{ x: s.x, y: s.y }],
     moved: false,
   };
+  document.body.classList.add('drawing');
   svg.setPointerCapture(e.pointerId);
   e.preventDefault();
 });
@@ -908,11 +911,13 @@ svg.addEventListener('pointerup', () => {
     state.skipClick = true;
   }
   state.drag = null;
+  document.body.classList.toggle('drawing', state.mode === 'design' && state.tool === 'draw');
   paint();
 });
 
 svg.addEventListener('pointercancel', () => {
   state.drag = null;
+  document.body.classList.toggle('drawing', state.mode === 'design' && state.tool === 'draw');
   paint();
 });
 
