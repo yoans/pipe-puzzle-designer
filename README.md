@@ -27,7 +27,7 @@ Open http://localhost:8081
 - **Spills** on wrong turns / open ends (drip when water arrives)
 - Empty gaps vs **caps** on pipe ends
 - **Valves** that stop or allow flow
-- Rough **LED address** count (places that need flow feedback lighting)
+- Rough **LED address** count (gaps, fixed pipe runs, spills, goals, supply — anywhere water feedback lights)
 - Sensor / I/O ballpark (gaps, valves, outputs)
 
 ## How to use

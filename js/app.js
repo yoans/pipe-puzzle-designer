@@ -460,7 +460,7 @@ function updatePanel(check, metrics) {
   );
   const led = m.led || { total: 0, budget: 24, ok: false, tight: false, gaps: 0, spills: 0, goals: 0, supplies: 0 };
   if (led.total === 0) {
-    setCheck('ck-led', 'soft', 'No LED sites yet — add gaps, spill ends, or a goal');
+    setCheck('ck-led', 'soft', 'No LED sites yet — draw pipe, add gaps, spill ends, or a goal');
   } else if (led.ok) {
     setCheck(
       'ck-led',
@@ -489,7 +489,7 @@ function updatePanel(check, metrics) {
   $('m-spills').textContent = String(m.spillEnds);
   $('m-valves').textContent = String(m.valves);
   const ledDetail = led.total
-    ? `${led.total} (${led.gaps} gap · ${led.spills} spill · ${led.goals} goal · ${led.supplies} supply)`
+    ? `${led.total} (${led.gaps} gap · ${led.fixed || 0} fixed · ${led.spills} spill · ${led.goals} goal · ${led.supplies} supply)`
     : '0';
   if ($('m-leds')) $('m-leds').textContent = ledDetail;
   $('m-io').textContent = `${m.io.totalInputs} in / ${m.io.totalOutputs} out`;
@@ -512,7 +512,7 @@ function updatePanel(check, metrics) {
   $('st-pieces').textContent = `Pieces on wall: ${placed}`;
   if ($('st-leds')) {
     $('st-leds').textContent = led.total
-      ? `LED addresses: ${led.total} (gaps + spills + goals + supplies)`
+      ? `LED addresses: ${led.total} (gaps + fixed pipe + spills + goals + supplies)`
       : 'LED addresses: 0';
   }
   $('win').hidden = !check?.goalReached;

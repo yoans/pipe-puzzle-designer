@@ -29,7 +29,7 @@ These are the questions the tool is meant to make easier to *see*, not just talk
 | **Where do wrong turns go?** | Add **spill ends** and decoy branches. With “show spills” on, water that reaches an open end **drips** — same idea as a wrong-way open pipe. |
 | **What happens at an empty gap?** | Leave a gap empty (no piece, no cap) with water on that stub — it drips from the open pipe end. Caps plug an end; pipe and cap don’t share a gap. |
 | **Do valves change the story?** | Put a valve on a fixed run, open/close it in Play, see flow stop or continue. |
-| **How “busy” is the wall for lighting?** | **LED addresses** counts places that would need their own light feedback (gaps, spills, goals, supply) so we can talk about controller budget early. |
+| **How “busy” is the wall for lighting?** | **LED addresses** counts places that light up to show where water reaches — movable gaps, **fixed pipe runs** between them, spills, goals, and supply — so we can talk about controller budget early. |
 | **Rough I/O / sensor load** | Gaps ≈ receivers kids snap into; valves ≈ inputs; spills/goals ≈ outputs. Useful for “is this wall getting too dense?” conversations. |
 | **Hose wall vs sink vs practice** | Switch example designs at the top, or start **+ New** and invent your own. |
 

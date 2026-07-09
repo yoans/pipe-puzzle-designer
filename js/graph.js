@@ -395,17 +395,19 @@ export function designMetrics(course, params = {}) {
   }
   const sol = simulate(course, solution, { ...params, showSpill: true }, openValves);
 
-  // Individually addressable LEDs to show where water/power reaches:
-  // gap tubes, spill/open ends, goals/loads, and supply indicators.
+  // Individually addressable LED sites to show where water/power reaches:
+  // movable gaps, fixed pipe runs (incl. stretches between gaps), spills, goals, supplies.
+  const fixedRuns = (course.edges || []).filter((e) => e.fixed || !e.socket).length;
   const led = {
     gaps: sockets.length,
+    fixed: fixedRuns,
     spills: spillEnds,
     goals,
     supplies,
   };
-  led.total = led.gaps + led.spills + led.goals + led.supplies;
-  // Soft budget for one wall / one controller zone (WS2812B-friendly)
-  const ledBudget = course.ledBudget ?? params.ledBudget ?? 24;
+  led.total = led.gaps + led.fixed + led.spills + led.goals + led.supplies;
+  // Soft budget for one wall / one controller zone (includes fixed-run lighting)
+  const ledBudget = course.ledBudget ?? params.ledBudget ?? 48;
   led.budget = ledBudget;
   led.ok = led.total > 0 && led.total <= ledBudget;
   led.tight = led.total > ledBudget && led.total <= ledBudget * 1.5;
