@@ -180,24 +180,32 @@ function refreshCourseTabs() {
   const el = $('courses');
   el.innerHTML = '';
   for (const c of allCourseTabs(state.domain)) {
+    const wrap = document.createElement('div');
+    wrap.className = 'course-tab-wrap' + (c.saved ? ' saved' : '');
+    wrap.setAttribute('role', 'presentation');
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'course-tab' + (c.saved ? ' saved' : '');
     btn.dataset.course = c.id;
     btn.setAttribute('role', 'tab');
     btn.textContent = c.tab;
-    if (c.saved) btn.title = 'Your design — Alt+click to delete';
-    btn.addEventListener('click', (e) => {
-      if (c.saved && e.altKey) {
-        deleteSaved(c.id);
-        const fallback = builtinsFor(state.domain)[0]?.id || 'tutorial';
-        if (state.courseId === c.id) loadCourse(fallback);
-        else refreshCourseTabs();
-        return;
-      }
-      loadCourse(c.id);
-    });
-    el.appendChild(btn);
+    if (c.saved) btn.title = 'Your design';
+    btn.addEventListener('click', () => loadCourse(c.id));
+    wrap.appendChild(btn);
+
+    if (c.saved) {
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'tab-del';
+      del.title = 'Delete this design';
+      del.setAttribute('aria-label', `Delete ${c.tab}`);
+      del.textContent = '×';
+      del.addEventListener('click', () => deleteUserTab(c.id));
+      wrap.appendChild(del);
+    }
+
+    el.appendChild(wrap);
   }
   const neu = document.createElement('button');
   neu.type = 'button';
@@ -208,6 +216,14 @@ function refreshCourseTabs() {
   neu.addEventListener('click', newTab);
   el.appendChild(neu);
   highlightTab();
+}
+
+function deleteUserTab(id) {
+  deleteSaved(id);
+  const fallback = builtinsFor(state.domain)[0]?.id || 'tutorial';
+  if (state.courseId === id) loadCourse(fallback);
+  else refreshCourseTabs();
+  say('Design deleted');
 }
 
 function highlightTab() {

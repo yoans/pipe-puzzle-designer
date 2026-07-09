@@ -65,7 +65,10 @@ export function slotDimensions(a, b, socketDef = {}) {
 export function pipeBreakHalfGap(a, b, socketDef = {}) {
   const { w, h } = slotDimensions(a, b, socketDef);
   const axis = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? w : h;
-  return Math.min(axis / 2 + 2, Math.hypot(b.x - a.x, b.y - a.y) / 2 - 4);
+  const full = Math.hypot(b.x - a.x, b.y - a.y);
+  // Short stubs — gap piece sits at the pipe ends, not inset with long overhang
+  const stub = Math.min(14, Math.max(8, (full - axis) / 2));
+  return Math.min(stub, full / 2 - 6);
 }
 
 export function gapSizeLabel(socketDef) {
@@ -106,11 +109,18 @@ export function renderGapPipe(parts, a, b, opts = {}) {
   } = opts;
 
   const { ux, uy, len } = unit(a, b);
-  const half = Math.max(pipeBreakHalfGap(a, b, socketDef), 12);
+  const half = Math.max(pipeBreakHalfGap(a, b, socketDef), 8);
   const g0x = a.x + ux * half;
   const g0y = a.y + uy * half;
   const g1x = b.x - ux * half;
   const g1y = b.y - uy * half;
+
+  // Filled piece overlaps stubs slightly so it meets the pipe ends (no overhang look)
+  const overlap = filled ? Math.min(half - 2, 6) : 0;
+  const p0x = g0x - ux * overlap;
+  const p0y = g0y - uy * overlap;
+  const p1x = g1x + ux * overlap;
+  const p1y = g1y + uy * overlap;
 
   // Stubs light when that end has water pressure (even if gap is empty)
   const stubA = flowing || fromFlow;
@@ -133,23 +143,25 @@ export function renderGapPipe(parts, a, b, opts = {}) {
     .join(' ');
 
   // Middle of the gap = pipe toggle. Cap hits live on the stubs outside.
-  const gapLen = Math.hypot(g1x - g0x, g1y - g0y);
-  const inset = Math.min(Math.max(gapLen * 0.32, 10), Math.max(gapLen / 2 - 4, 4));
-  const h0x = g0x + ux * inset;
-  const h0y = g0y + uy * inset;
-  const h1x = g1x - ux * inset;
-  const h1y = g1y - uy * inset;
+  const gapLen = Math.hypot(p1x - p0x, p1y - p0y);
+  const inset = Math.min(Math.max(gapLen * 0.22, 8), Math.max(gapLen / 2 - 4, 4));
+  const h0x = p0x + ux * inset;
+  const h0y = p0y + uy * inset;
+  const h1x = p1x - ux * inset;
+  const h1y = p1y - uy * inset;
 
+  parts.push(`<g class="gap-group${filled ? ' filled' : ''}">`);
   parts.push(
-    `<line class="${gapCls}" x1="${g0x}" y1="${g0y}" x2="${g1x}" y2="${g1y}"/>`,
+    `<line class="${gapCls}" x1="${p0x}" y1="${p0y}" x2="${p1x}" y2="${p1y}"/>`,
   );
   parts.push(
     `<line class="hit-gap" data-socket="${socketId}" x1="${h0x}" y1="${h0y}" x2="${h1x}" y2="${h1y}"/>`,
   );
+  parts.push('</g>');
 
   // Cap = perpendicular line on the stub, outside the pipe hit zone
   const stubLen = Math.hypot(g0x - a.x, g0y - a.y);
-  const capOut = Math.min(Math.max(stubLen * 0.45, 10), Math.max(stubLen - 4, 8));
+  const capOut = Math.min(Math.max(stubLen * 0.55, 6), Math.max(stubLen - 2, 5));
   renderEndCap(parts, g0x - ux * capOut, g0y - uy * capOut, ux, uy, socketId, 'from', caps.from, stubA);
   renderEndCap(parts, g1x + ux * capOut, g1y + uy * capOut, -ux, -uy, socketId, 'to', caps.to, stubB);
 

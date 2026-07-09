@@ -188,6 +188,12 @@ body.domain-electrical .wip-banner:not([hidden]) {
   min-width: 0;
 }
 
+.course-tab-wrap {
+  display: inline-flex;
+  align-items: stretch;
+  margin-bottom: -1px;
+}
+
 .course-tab {
   font: inherit;
   font-size: 0.84rem;
@@ -199,7 +205,12 @@ body.domain-electrical .wip-banner:not([hidden]) {
   background: #f0ebe3;
   cursor: pointer;
   color: var(--muted);
-  margin-bottom: -1px;
+}
+
+.course-tab-wrap.saved .course-tab {
+  border-radius: 8px 0 0 0;
+  padding-right: 0.5rem;
+  font-style: italic;
 }
 
 .course-tab.on {
@@ -212,7 +223,33 @@ body.domain-electrical .wip-banner:not([hidden]) {
 
 .course-tab.saved {
   border-style: solid;
-  font-style: italic;
+}
+
+.tab-del {
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  width: 1.55rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-left: none;
+  border-bottom: none;
+  border-radius: 0 8px 0 0;
+  background: #f0ebe3;
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.course-tab-wrap.saved:has(.course-tab.on) .tab-del {
+  background: var(--bg);
+  border-color: var(--line);
+  z-index: 1;
+  position: relative;
+}
+.tab-del:hover {
+  background: #fde8e8;
+  color: #b00020;
 }
 
 .tab-new {
@@ -691,16 +728,25 @@ body.domain-electrical .run-editor [data-plumb] { display: none; }
   stroke-dasharray: 10 8;
   opacity: 0.4;
 }
+/* Placed pieces read as removable — not identical to fixed PVC */
 .pipe-gap-filled {
-  stroke: #3a3a3a;
+  stroke: #5a7a9a;
+  stroke-width: 13;
   opacity: 1;
 }
-.pipe-gap-filled.flow { stroke: var(--water); }
+.pipe-gap-filled.flow { stroke: var(--water); stroke-width: 13; }
+.pipe-gap-filled:not(.flow) {
+  stroke: #4a6d8c;
+}
+.gap-group.filled:hover .pipe-gap-filled {
+  stroke: var(--pink);
+  stroke-width: 14;
+}
 .pipe-gap.capped { opacity: 0.85; }
 
 .hit-gap {
   stroke: transparent;
-  stroke-width: 24;
+  stroke-width: 26;
   stroke-linecap: round;
   cursor: pointer;
   fill: none;
@@ -793,12 +839,9 @@ body.domain-electrical .run-editor [data-plumb] { display: none; }
 
 .spill-fx { pointer-events: none; }
 .spill-halo {
-  fill: rgba(42, 143, 201, 0.28);
+  fill: rgba(42, 143, 201, 0.22);
   stroke: var(--water);
-  stroke-width: 2.5;
-  transform-origin: center;
-  transform-box: fill-box;
-  animation: spill-pulse 1.1s ease-in-out infinite;
+  stroke-width: 2;
 }
 .spill-stream {
   stroke: var(--water);
@@ -826,10 +869,6 @@ body.domain-electrical .run-editor [data-plumb] { display: none; }
   70% { opacity: 0.7; }
   100% { transform: translateY(56px); opacity: 0; }
 }
-@keyframes spill-pulse {
-  0%, 100% { opacity: 0.5; transform: scale(0.92); }
-  50% { opacity: 1; transform: scale(1.12); }
-}
 @keyframes puddle {
   0%, 100% { opacity: 0.3; }
   50% { opacity: 0.55; }
@@ -838,10 +877,9 @@ body.domain-electrical .run-editor [data-plumb] { display: none; }
 .vis-open_end.spilling {
   fill: #2a8fc9;
   stroke: #fff;
-  animation: spill-pulse 1.1s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .spill-drop { animation: none; opacity: 0.7; }
-  .spill-halo, .spill-puddle, .vis-open_end.spilling { animation: none; }
+  .spill-puddle { animation: none; }
 }
