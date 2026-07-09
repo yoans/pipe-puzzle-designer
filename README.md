@@ -10,11 +10,7 @@ A browser sketchpad for planning **Construction House** plumbing puzzle walls â€
 
 ### Online (GitHub Pages)
 
-After Pages is enabled on this repo, open:
-
 **https://yoans.github.io/pipe-puzzle-designer/**
-
-*(URL assumes the public repo is named `pipe-puzzle-designer` under the `yoans` account.)*
 
 ### Locally
 
