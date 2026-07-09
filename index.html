@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Construction House — Puzzle Designer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="domain-plumbing">
+  <header class="bar">
+    <div class="bar-brand">
+      <h1 id="app-title">Pipe Puzzle Designer</h1>
+      <p class="sub" id="app-sub">Plan the museum pipe wall before you build it. Play like a kid, then edit the layout.</p>
+    </div>
+    <div class="bar-center">
+      <p id="elec-wip-banner" class="wip-banner" hidden>Work in progress</p>
+      <div class="mode-toggle" role="group" aria-label="Mode">
+        <button type="button" class="mode on" data-mode="try">Play</button>
+        <button type="button" class="mode" data-mode="design">Edit</button>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btn-domain" class="domain-btn">Switch to electrical puzzle design</button>
+    </div>
+  </header>
+
+  <div class="tab-strip">
+    <span class="tab-strip-label" id="tab-strip-label">Example designs</span>
+    <nav class="courses" id="courses" role="tablist" aria-label="Designs"></nav>
+  </div>
+
+  <section id="guide" class="guide compact" aria-live="polite">
+    <div class="guide-row">
+      <h2 id="guide-title" class="guide-title">Your goal</h2>
+      <p id="guide-body" class="guide-body"></p>
+    </div>
+    <ol id="guide-steps" class="guide-steps" hidden></ol>
+  </section>
+
+  <div id="design-tools" class="tools" role="toolbar" aria-label="Edit tools" hidden>
+    <button type="button" class="tool on" data-tool="draw" data-plumb data-elec>1. Draw</button>
+    <button type="button" class="tool" data-tool="gap" data-plumb data-elec>2. Make gap</button>
+    <button type="button" class="tool" data-tool="water" data-plumb>Water in</button>
+    <button type="button" class="tool" data-tool="goal" data-plumb>Goal</button>
+    <button type="button" class="tool" data-tool="spill" data-plumb>Spill end</button>
+    <button type="button" class="tool" data-tool="valve" data-plumb>Valve</button>
+    <button type="button" class="tool" data-tool="source" data-elec>Panel</button>
+    <button type="button" class="tool" data-tool="load" data-elec>Light</button>
+    <button type="button" class="tool" data-tool="switch" data-elec>Switch</button>
+    <button type="button" class="tool" data-tool="open" data-elec>Open wire</button>
+    <button type="button" class="tool tool-delete" data-tool="erase" data-plumb data-elec>Delete</button>
+    <button type="button" id="link-undo" class="link tool-side">Undo</button>
+    <span id="save-status" class="save-status">Autosaved</span>
+  </div>
+
+  <div id="run-editor" class="run-editor" hidden>
+    <span class="run-editor-label" id="run-editor-label">This run is a:</span>
+    <button type="button" data-run="fixed">Fixed</button>
+    <button type="button" data-run="short" data-plumb>Short gap</button>
+    <button type="button" data-run="medium" data-plumb>Medium gap</button>
+    <button type="button" data-run="long" data-plumb>Long gap</button>
+    <button type="button" data-run="wire_black" data-elec>Black (hot)</button>
+    <button type="button" data-run="wire_white" data-elec>White</button>
+    <button type="button" data-run="wire_green" data-elec>Green</button>
+    <button type="button" data-run="wire_red" data-elec>Red (switch)</button>
+    <button type="button" data-run="delete" class="danger">Delete</button>
+    <button type="button" id="run-done" class="quiet">Done</button>
+  </div>
+
+  <p id="tool-hint" class="hint"></p>
+
+  <div class="workspace">
+    <div class="wall-box" id="wall-box">
+      <div id="win" class="win" hidden>Goal reached!</div>
+      <div class="wall-scroll" id="wall-scroll">
+        <svg id="wall" class="wall" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="canvas-chrome" aria-label="Canvas controls">
+        <div class="chrome-card" role="group" aria-label="Pieces">
+          <button type="button" id="btn-reset-pieces" class="chrome-btn" title="Clear placed pieces">Clear</button>
+          <button type="button" id="btn-solve" class="chrome-btn primary" title="Fill all gaps">Fill</button>
+        </div>
+        <div class="chrome-card" role="group" aria-label="Zoom">
+          <button type="button" id="zoom-out" class="chrome-btn" title="Zoom out">−</button>
+          <span id="zoom-label" class="zoom-label">100%</span>
+          <button type="button" id="zoom-in" class="chrome-btn" title="Zoom in">+</button>
+          <button type="button" id="zoom-fit" class="chrome-btn" title="Fit">Fit</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel" aria-label="Status">
+      <h2 id="panel-title">How this wall is doing</h2>
+      <p id="panel-lead" class="panel-lead">While you play, this side tracks progress.</p>
+
+      <div id="play-panel">
+        <div class="goal-card" id="goal-card">
+          <strong>Win condition</strong>
+          <p id="goal-card-body">Get water from WATER IN to GOAL. Click a dotted segment to snap it in; click again to remove.</p>
+        </div>
+        <div class="live-status">
+          <p id="st-goal">Goal: not yet</p>
+          <p id="st-spill">Spills: none</p>
+          <p id="st-pieces">Pieces on wall: 0</p>
+          <p id="st-leds">LED addresses: —</p>
+        </div>
+        <label class="spill-toggle" id="spill-toggle-wrap">
+          <input type="checkbox" id="chk-spills" checked />
+          <span id="spill-toggle-label">Show spills from open pipe ends</span>
+        </label>
+        <p class="panel-note" id="cap-note"></p>
+      </div>
+
+      <div id="design-panel" hidden>
+        <ul class="checks" id="checks">
+          <li id="ck-solvable"><span class="ck-mark">—</span> Solvable with correct pieces</li>
+          <li id="ck-min"><span class="ck-mark">—</span> Shortest path uses enough pieces</li>
+          <li id="ck-spill"><span class="ck-mark">—</span> Has a decoy / open end</li>
+          <li id="ck-goal"><span class="ck-mark">—</span> Has source + goal</li>
+          <li id="ck-led"><span class="ck-mark">—</span> LED control feasible</li>
+        </ul>
+        <dl class="metrics" id="metrics">
+          <div><dt>Gaps</dt><dd id="m-gaps">—</dd></div>
+          <div><dt>Shortest path</dt><dd id="m-path">—</dd></div>
+          <div><dt>Target min</dt><dd id="m-target">—</dd></div>
+          <div><dt>Open ends</dt><dd id="m-spills">—</dd></div>
+          <div><dt>Valves / switches</dt><dd id="m-valves">—</dd></div>
+          <div><dt>LED addresses</dt><dd id="m-leds">—</dd></div>
+          <div><dt>I/O</dt><dd id="m-io">—</dd></div>
+        </dl>
+        <label class="spill-toggle" id="spill-toggle-design-wrap">
+          <input type="checkbox" id="chk-spills-design" checked />
+          <span>Show spills / open-wire feedback</span>
+        </label>
+        <p class="panel-note" id="design-note">Progress autosaves on this computer.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div id="live" class="sr-only" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
