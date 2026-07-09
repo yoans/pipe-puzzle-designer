@@ -754,19 +754,23 @@ svg.addEventListener('click', (e) => {
     return;
   }
 
-  const valve = e.target.closest('[data-valve]');
+  // Prefer caps even when a corner/gap hit sits on top in the SVG stack
+  const stack = document.elementsFromPoint(e.clientX, e.clientY);
+  const capEl = stack.map((el) => el.closest?.('[data-cap]')).find(Boolean);
+  if (capEl) {
+    toggleCap(capEl.dataset.cap, capEl.dataset.capEnd);
+    return;
+  }
+
+  const valve = e.target.closest('[data-valve]')
+    || stack.map((el) => el.closest?.('[data-valve]')).find(Boolean);
   if (valve) {
     toggleValve(valve.dataset.valve);
     return;
   }
 
-  const cap = e.target.closest('[data-cap]');
-  if (cap) {
-    toggleCap(cap.dataset.cap, cap.dataset.capEnd);
-    return;
-  }
-
-  const gap = e.target.closest('[data-socket]');
+  const gap = e.target.closest('[data-socket]')
+    || stack.map((el) => el.closest?.('[data-socket]')).find(Boolean);
   if (gap) {
     onSocketClick(gap.dataset.socket);
     return;

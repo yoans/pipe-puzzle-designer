@@ -142,9 +142,9 @@ export function renderGapPipe(parts, a, b, opts = {}) {
     .filter(Boolean)
     .join(' ');
 
-  // Middle of the gap = pipe toggle. Cap hits live on the stubs outside.
+  // Middle of the gap = pipe toggle. Keep hit well clear of stub ends (caps live there).
   const gapLen = Math.hypot(p1x - p0x, p1y - p0y);
-  const inset = Math.min(Math.max(gapLen * 0.22, 8), Math.max(gapLen / 2 - 4, 4));
+  const inset = Math.min(Math.max(gapLen * 0.28, 12), Math.max(gapLen / 2 - 6, 6));
   const h0x = p0x + ux * inset;
   const h0y = p0y + uy * inset;
   const h1x = p1x - ux * inset;
@@ -159,9 +159,9 @@ export function renderGapPipe(parts, a, b, opts = {}) {
   );
   parts.push('</g>');
 
-  // Cap = perpendicular line on the stub, outside the pipe hit zone
+  // Caps on the stubs, drawn after the gap hit so they stay on top for clicks
   const stubLen = Math.hypot(g0x - a.x, g0y - a.y);
-  const capOut = Math.min(Math.max(stubLen * 0.55, 6), Math.max(stubLen - 2, 5));
+  const capOut = Math.min(Math.max(stubLen * 0.5, 4), Math.max(stubLen - 1, 3));
   renderEndCap(parts, g0x - ux * capOut, g0y - uy * capOut, ux, uy, socketId, 'from', caps.from, stubA);
   renderEndCap(parts, g1x + ux * capOut, g1y + uy * capOut, -ux, -uy, socketId, 'to', caps.to, stubB);
 
@@ -180,16 +180,15 @@ export function renderGapPipe(parts, a, b, opts = {}) {
   }
 }
 
-/** Cap is just a crossbar line (no circle). Hit target is a thicker invisible line. */
+/** Cap is a crossbar line; circular hit target (SVG groups must allow pointer events). */
 function renderEndCap(parts, x, y, ux, uy, socketId, which, on, flowing) {
   const px = -uy;
   const py = ux;
   const half = on ? 12 : 9;
-  const hit = half + 6;
   const cls = on ? 'end-cap on' : 'end-cap off';
   parts.push(`
     <g class="${cls}${flowing && on ? ' flow' : ''}" data-cap="${socketId}" data-cap-end="${which}" transform="translate(${x}, ${y})">
-      <line class="end-cap-hit" x1="${-px * hit}" y1="${-py * hit}" x2="${px * hit}" y2="${py * hit}"/>
+      <circle class="end-cap-hit" r="16"/>
       <line class="end-cap-bar" x1="${-px * half}" y1="${-py * half}" x2="${px * half}" y2="${py * half}"/>
       <text class="end-cap-label" y="18" text-anchor="middle">cap</text>
     </g>

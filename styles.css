@@ -761,15 +761,13 @@ body.domain-electrical .run-editor [data-plumb] { display: none; }
   pointer-events: none;
 }
 
-/* End caps — perpendicular line only (no circle) */
-.end-cap { pointer-events: none; }
+/* End caps — visible crossbar; invisible circle is the click target */
+.end-cap { cursor: pointer; }
 .end-cap-hit {
-  stroke: transparent;
-  stroke-width: 18;
-  stroke-linecap: round;
+  fill: transparent;
+  stroke: none;
   cursor: pointer;
-  pointer-events: stroke;
-  fill: none;
+  pointer-events: all;
 }
 .end-cap-bar {
   stroke: var(--pink);
