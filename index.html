@@ -108,6 +108,17 @@
           <input type="checkbox" id="chk-spills" checked />
           <span id="spill-toggle-label">Show spills from open pipe ends</span>
         </label>
+        <div class="legend" id="color-legend" aria-label="Color legend">
+          <h3 class="legend-title">Legend</h3>
+          <ul class="legend-list">
+            <li><span class="swatch swatch-fixed"></span> Fixed pipe (always there)</li>
+            <li><span class="swatch swatch-water"></span> Water flowing</li>
+            <li><span class="swatch swatch-gap"></span> Empty gap / cap (faint until you hover)</li>
+            <li><span class="swatch swatch-piece"></span> Removable piece (click to remove)</li>
+            <li><span class="swatch swatch-spill"></span> Spill / open end</li>
+          </ul>
+          <p class="legend-note" id="legend-note">In the real wall, snap-in pieces can be different lengths. This tool doesn’t care about exact length — only where the gaps are.</p>
+        </div>
         <p class="panel-note" id="cap-note"></p>
       </div>
 
@@ -132,6 +143,16 @@
           <input type="checkbox" id="chk-spills-design" checked />
           <span>Show spills / open-wire feedback</span>
         </label>
+        <div class="legend legend-design" id="color-legend-design" aria-label="Color legend">
+          <h3 class="legend-title">Legend</h3>
+          <ul class="legend-list">
+            <li><span class="swatch swatch-fixed"></span> Fixed pipe</li>
+            <li><span class="swatch swatch-water"></span> Water / power flowing</li>
+            <li><span class="swatch swatch-gap"></span> Gap / cap (pink — faint until hover)</li>
+            <li><span class="swatch swatch-piece"></span> Removable piece</li>
+          </ul>
+          <p class="legend-note">Piece length is a build detail, not a design-tool constraint. Gaps here just mark where kids snap something in.</p>
+        </div>
         <p class="panel-note" id="design-note">Progress autosaves on this computer.</p>
       </div>
     </aside>

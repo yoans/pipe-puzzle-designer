@@ -356,7 +356,7 @@ function updateDomainCopy() {
       body.textContent = 'Get water from WATER IN to GOAL. Click a dotted segment to snap it in; click again to remove. Click either end to toggle a cap.';
     }
     if (note) {
-      note.innerHTML = '<strong>Caps</strong> are the short lines at either end of a gap. Hover an end to see “cap,” then click to plug it (removes any pipe). Middle click places a pipe and clears caps.';
+      note.innerHTML = '<strong>Caps</strong> are faint pink marks at either end of a gap — hover to see them clearly, then click to plug (clears any pipe). Middle of the gap places/removes a piece.';
     }
   }
 }

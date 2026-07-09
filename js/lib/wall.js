@@ -181,16 +181,6 @@ export function renderGapPipe(parts, a, b, opts = {}) {
 
   if (spillFrom) renderGapSpill(parts, g0x, g0y, floorY);
   if (spillTo) renderGapSpill(parts, g1x, g1y, floorY);
-
-  if (!filled && !caps.from && !caps.to && sizeLabel && len > 40) {
-    const mx = (g0x + g1x) / 2;
-    const my = (g0y + g1y) / 2;
-    const nx = -uy * 14;
-    const ny = ux * 14;
-    parts.push(
-      `<text class="gap-size-hint" x="${mx + nx}" y="${my + ny}" text-anchor="middle">${sizeLabel}</text>`,
-    );
-  }
 }
 
 /** Cap crossbar on the stub mouth; large invisible hit disc for easy clicks. */
