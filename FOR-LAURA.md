@@ -4,6 +4,8 @@ Hi Laura —
 
 I built a small **web tool** you can use while we figure out the Construction House pipe wall. It’s a sketchpad for layouts, not a commitment to any particular design, and **you don’t have to use it**. If you’d rather talk through sketches on paper, mark up a drawing, or just tell me what you want kids to feel, that’s completely fine — this is only here if exploring on a screen is helpful.
 
+**Open it here:** [https://yoans.github.io/pipe-puzzle-designer/](https://yoans.github.io/pipe-puzzle-designer/)
+
 ---
 
 ## What it is
